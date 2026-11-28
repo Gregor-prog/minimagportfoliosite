@@ -1,4 +1,6 @@
 import PageHeader from '../components/PageHeader';
+import { useSearchParams } from 'react-router-dom';
+import textbooks from './writingsPages/textbookCatalogue.json';
 import React, { useState, useEffect } from "react";
 import {
   FaFacebookF,
@@ -48,7 +50,10 @@ const ContactPage: React.FC = () => {
   const { authorName } = useAuthorContext();
   const displayName = authorName || "Professor Mina Margaret Ogbanga";
 
+  const [searchParams] = useSearchParams();
+  const book = textbooks.find(({ id }) => id === searchParams.get('book'));
   const [inquiryType, setInquiryType] = useState("Keynote Address & Guest Lecture");
+  const category = book ? "Book Order Inquiry" : inquiryType;
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -67,13 +72,16 @@ const ContactPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = encodeURIComponent(`[${inquiryType}] Inquiry from ${formData.name}`);
+    const subject = encodeURIComponent(book
+      ? `Book order inquiry: ${book.title}`
+      : `[${category}] Inquiry from ${formData.name}`);
     const body = encodeURIComponent(
+      (book ? `Book: ${book.title}\n\n` : "") +
       `Name: ${formData.name}\n` +
       `Email: ${formData.email}\n` +
       `Organization / Institution: ${formData.organization}\n` +
       `Proposed Timeline / Date: ${formData.eventDate || "Flexible"}\n` +
-      `Inquiry Category: ${inquiryType}\n\n` +
+      `Inquiry Category: ${category}\n\n` +
       `Message Details:\n${formData.message}`
     );
 
@@ -87,19 +95,21 @@ const ContactPage: React.FC = () => {
       <div className="site-wrap">
         {/* Header */}
         <PageHeader
-          eyebrow="Speaking & Consultations"
-          title="Engagements, Advisory & Contact"
-          description={`Invite ${displayName} for keynote lectures, policy advisory, research collaborations, or international conference panels.`}
+          eyebrow={book ? "Textbooks" : "Speaking & Consultations"}
+          title={book ? "Book Order Inquiry" : "Engagements, Advisory & Contact"}
+          description={book?.title ?? `Invite ${displayName} for keynote lectures, policy advisory, research collaborations, or international conference panels.`}
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Structured Engagement Form */}
           <div className="lg:col-span-7 surface-card p-6 md:p-8">
             <h2 className="text-xl font-bold text-ink font-serif mb-1">
-              Submit an Invitation or Inquiry
+              {book ? "Request ordering details" : "Submit an Invitation or Inquiry"}
             </h2>
             <p className="text-xs text-muted mb-6">
-              Please specify the scope, proposed dates, and institutional context for the promptest response.
+              {book
+                ? "Include your quantity and delivery location. Your email app opens a draft so you can send the inquiry."
+                : "Please specify the scope, proposed dates, and institutional context for the promptest response."}
             </p>
 
             {isSubmitted ? (
@@ -121,7 +131,7 @@ const ContactPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4 text-left">
-                {/* Inquiry Type */}
+                {!book && (
                 <div>
                   <label htmlFor="inquiry-category" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
                     Engagement Category
@@ -139,6 +149,7 @@ const ContactPage: React.FC = () => {
                     <option>General Academic Inquiry</option>
                   </select>
                 </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Name */}
@@ -193,7 +204,7 @@ const ContactPage: React.FC = () => {
                     />
                   </div>
 
-                  {/* Proposed Date */}
+                  {!book && (
                   <div>
                     <label htmlFor="inquiry-date" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
                       Proposed Date / Timeline
@@ -207,18 +218,21 @@ const ContactPage: React.FC = () => {
                       className="w-full bg-cream border border-field rounded-xl px-4 py-2.5 text-sm text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent"
                     />
                   </div>
+                  )}
                 </div>
 
                 {/* Message */}
                 <div>
                   <label htmlFor="inquiry-message" className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
-                    Engagement Details / Agenda *
+                    {book ? "Order details *" : "Engagement Details / Agenda *"}
                   </label>
                   <textarea
                     id="inquiry-message"
                     required
                     rows={4}
-                    placeholder="Describe the occasion, audience profile, topic objectives, or collaboration goals..."
+                    placeholder={book
+                      ? "e.g. Two copies, delivery to Abuja"
+                      : "Describe the occasion, audience profile, topic objectives, or collaboration goals..."}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full bg-cream border border-field rounded-xl p-4 text-sm text-ink placeholder-muted focus:outline-none focus:ring-2 focus:ring-accent"
