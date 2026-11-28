@@ -6,6 +6,7 @@ const distDir = fileURLToPath(new URL('../dist/', import.meta.url));
 const origin = 'https://www.minaogbanga.com';
 const name = 'Professor Mina Margaret Ogbanga';
 const homePath = '/home';
+const textbooks = JSON.parse(fs.readFileSync(new URL('../src/pages/writingsPages/textbookCatalogue.json', import.meta.url), 'utf8'));
 
 const routes = [
   {
@@ -154,10 +155,21 @@ function renderSummary(route) {
     ? '\n        <p>Professor Ogbanga serves as Editor-in-Chief of the <a class="text-link" href="https://www.ijsds.org/">International Journal of Social Work and Development Studies (IJSDS)</a>.</p>'
     : '';
 
+  const catalogue = route.path === '/writings/textbooks'
+    ? `<ul class="mt-6 space-y-4">${textbooks.map((book) => `
+          <li class="surface-card p-4">
+            <h2>${escapeHtml(book.title)}</h2>
+            ${book.isbn ? `<p>ISBN ${escapeHtml(book.isbn)}</p>` : ''}
+            ${book.pages ? `<p>Pages ${book.pages}</p>` : ''}
+            ${book.description ? `<p>${escapeHtml(book.description)}</p>` : ''}
+            <a class="text-link" href="/contact?book=${encodeURIComponent(book.id)}">Order inquiry</a>
+          </li>`).join('')}</ul>`
+    : '';
+
   return `<div id="root">
       <main class="site-wrap page-shell">
         <h1>${escapeHtml(route.heading)}</h1>
-        <p>${escapeHtml(route.summary)}</p>${editorialRole}${email}
+        <p>${escapeHtml(route.summary)}</p>${editorialRole}${email}${catalogue}
         <nav class="mt-6" aria-label="${route === home ? 'Portfolio pages' : 'Related pages'}">
           <ul>
 ${links}
